@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Media Trainer — Discussion Doc for Jen</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --ink: #0f172a;
+    --ink-soft: #334155;
+    --muted: #64748b;
+    --line: #e2e8f0;
+    --bg: #f8fafc;
+    --bg-card: #ffffff;
+    --accent: #0891b2;
+    --accent-soft: #cffafe;
+    --accent-ink: #164e63;
+    --amber: #b45309;
+    --amber-soft: #fef3c7;
+    --emerald: #047857;
+    --emerald-soft: #d1fae5;
+    --rose: #9f1239;
+    --rose-soft: #ffe4e6;
+  }
+  html, body { font-family: 'Inter', system-ui, -apple-system, sans-serif; color: var(--ink); background: var(--bg); }
+  .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+  .tab-btn { position: relative; transition: color 0.15s ease; }
+  .tab-btn[data-active="true"] { color: var(--accent-ink); }
+  .tab-btn[data-active="true"]::after {
+    content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--accent);
+  }
+  .tab-panel { display: none; }
+  .tab-panel[data-active="true"] { display: block; }
+  .mock-screen { display: none; }
+  .mock-screen[data-active="true"] { display: block; }
+  .preset-card { transition: all 0.15s ease; cursor: pointer; }
+  .preset-card[data-selected="true"] { border-color: var(--accent); background: var(--accent-soft); }
+  .waveform-bar { display: inline-block; width: 3px; margin: 0 1px; background: var(--accent); border-radius: 2px; animation: wave 1.2s ease-in-out infinite; }
+  @keyframes wave {
+    0%, 100% { height: 8px; opacity: 0.4; }
+    50% { height: 32px; opacity: 1; }
+  }
+  .waveform-bar:nth-child(2) { animation-delay: 0.1s; }
+  .waveform-bar:nth-child(3) { animation-delay: 0.2s; }
+  .waveform-bar:nth-child(4) { animation-delay: 0.3s; }
+  .waveform-bar:nth-child(5) { animation-delay: 0.4s; }
+  .waveform-bar:nth-child(6) { animation-delay: 0.5s; }
+  .waveform-bar:nth-child(7) { animation-delay: 0.6s; }
+  .waveform-bar:nth-child(8) { animation-delay: 0.7s; }
+  .annotation { position: relative; }
+  .annotation::before {
+    content: ''; position: absolute; left: -12px; top: 4px; width: 3px; height: calc(100% - 8px); background: var(--accent); border-radius: 2px;
+  }
+  .pill { display: inline-flex; align-items: center; padding: 2px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 500; }
+  .pill-mvp { background: var(--emerald-soft); color: var(--emerald); }
+  .pill-gravy { background: var(--amber-soft); color: var(--amber); }
+  .pill-decision { background: var(--accent-soft); color: var(--accent-ink); }
+  details > summary { cursor: pointer; list-style: none; }
+  details > summary::-webkit-details-marker { display: none; }
+  details[open] > summary .chevron { transform: rotate(90deg); }
+  .chevron { transition: transform 0.15s ease; }
+</style>
+</head>
+<body class="min-h-screen">
+
+<!-- Header -->
+<header class="border-b border-slate-200 bg-white">
+  <div class="max-w-6xl mx-auto px-6 py-5">
+    <div class="flex items-center justify-between">
+      <div>
+        <div class="flex items-center gap-2 text-xs text-slate-500 mono mb-1">
+          <span>DISCUSSION DOC</span>
+          <span>·</span>
+          <span>v0.1</span>
+          <span>·</span>
+          <span>April 23, 2026</span>
+        </div>
+        <h1 class="text-2xl font-semibold tracking-tight text-slate-900">Media Trainer</h1>
+        <p class="text-sm text-slate-600 mt-0.5">Prep for next Jen &amp; Mark working session · Built from 2026-04-21 meeting notes + stack review</p>
+      </div>
+      <div class="hidden md:flex items-center gap-3 text-xs text-slate-500">
+        <div class="flex flex-col items-end">
+          <span class="mono">Mark + Jen</span>
+          <span>Working doc — mark up in the call</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- Tab navigation -->
+<nav class="border-b border-slate-200 bg-white sticky top-0 z-10">
+  <div class="max-w-6xl mx-auto px-6">
+    <div class="flex gap-8 -mb-px">
+      <button class="tab-btn py-4 text-sm font-medium text-slate-600" data-tab="approach" data-active="true">1. Updated Approach</button>
+      <button class="tab-btn py-4 text-sm font-medium text-slate-600" data-tab="cost">2. Cost &amp; Pricing</button>
+      <button class="tab-btn py-4 text-sm font-medium text-slate-600" data-tab="features">3. MVP vs Gravy</button>
+      <button class="tab-btn py-4 text-sm font-medium text-slate-600" data-tab="mock">4. Product Mock</button>
+    </div>
+  </div>
+</nav>
+
+<main class="max-w-6xl mx-auto px-6 py-10">
+
+<!-- TAB 1: APPROACH -->
+<section class="tab-panel" data-tab="approach" data-active="true">
+  <div class="mb-8">
+    <span class="pill pill-decision mb-3">The pivot, consolidated</span>
+    <h2 class="text-3xl font-bold tracking-tight text-slate-900 mt-2">From podcast practice to media training, distributed via PR firms.</h2>
+    <p class="text-lg text-slate-600 mt-3 max-w-3xl">
+      We're taking the working podcast-trainer prototype, stripping its desktop assumptions, and repositioning it as a web-delivered media training tool — sold white-label to PR firms who use it with their executive clients. Three tight pillars, a handful of firm decisions, and a few things we still need to land.
+    </p>
+  </div>
+
+  <!-- Three pillars -->
+  <div class="grid md:grid-cols-3 gap-4 mb-10">
+    <div class="rounded-xl border border-slate-200 bg-white p-5">
+      <div class="flex items-center gap-2 mb-2">
+        <div class="w-8 h-8 rounded-lg bg-cyan-100 text-cyan-700 flex items-center justify-center font-semibold text-sm">1</div>
+        <h3 class="text-base font-semibold">Who we sell to</h3>
+      </div>
+      <p class="text-sm text-slate-600 leading-relaxed">
+        PR firms and marketing agencies with PR practices. They white-label the tool, fold it into their client service, and charge their execs — we don't sell to end users directly.
+      </p>
+    </div>
+    <div class="rounded-xl border border-slate-200 bg-white p-5">
+      <div class="flex items-center gap-2 mb-2">
+        <div class="w-8 h-8 rounded-lg bg-cyan-100 text-cyan-700 flex items-center justify-center font-semibold text-sm">2</div>
+        <h3 class="text-base font-semibold">What it does</h3>
+      </div>
+      <p class="text-sm text-slate-600 leading-relaxed">
+        A realistic voice conversation with an AI interviewer, grounded in the exec's prep docs and their intended key takeaway. Post-session feedback rates message discipline, conciseness, and delivery.
+      </p>
+    </div>
+    <div class="rounded-xl border border-slate-200 bg-white p-5">
+      <div class="flex items-center gap-2 mb-2">
+        <div class="w-8 h-8 rounded-lg bg-cyan-100 text-cyan-700 flex items-center justify-center font-semibold text-sm">3</div>
+        <h3 class="text-base font-semibold">How we deliver</h3>
+      </div>
+      <p class="text-sm text-slate-600 leading-relaxed">
+        Web app on Vercel. Hosted APIs only — no local model downloads. Small vendor footprint. PR firm admins configure brand + invite trainers; trainers invite execs; execs run sessions from any browser.
+      </p>
+    </div>
+  </div>
+
+  <!-- Customer hierarchy diagram -->
+  <div class="rounded-xl border border-slate-200 bg-white p-6 mb-10">
+    <h3 class="text-base font-semibold mb-1">The three-tier customer model</h3>
+    <p class="text-sm text-slate-600 mb-6">This is the piece the first spec draft got wrong — we corrected to this after Tuesday's call.</p>
+    <div class="flex flex-col items-center gap-4">
+      <div class="w-full max-w-md rounded-lg border-2 border-cyan-500 bg-cyan-50 px-4 py-3 text-center">
+        <div class="text-xs uppercase tracking-wide text-cyan-700 font-medium mb-0.5">Tier 1 — Paying customer</div>
+        <div class="font-semibold text-slate-900">PR Firm / Agency</div>
+        <div class="text-xs text-slate-600 mt-1">Buys the platform · Configures branding · Owns billing</div>
+      </div>
+      <div class="text-slate-400 text-xs">↓ invites</div>
+      <div class="w-full max-w-md rounded-lg border border-slate-300 bg-white px-4 py-3 text-center">
+        <div class="text-xs uppercase tracking-wide text-slate-600 font-medium mb-0.5">Tier 2 — Power users</div>
+        <div class="font-semibold text-slate-900">Trainers inside the firm</div>
+        <div class="text-xs text-slate-600 mt-1">Onboard execs · Prepare briefs · Review sessions · Comment</div>
+      </div>
+      <div class="text-slate-400 text-xs">↓ invites</div>
+      <div class="w-full max-w-md rounded-lg border border-slate-300 bg-white px-4 py-3 text-center">
+        <div class="text-xs uppercase tracking-wide text-slate-600 font-medium mb-0.5">Tier 3 — End users</div>
+        <div class="font-semibold text-slate-900">Executives / spokespeople</div>
+        <div class="text-xs text-slate-600 mt-1">Run practice sessions · Review own metrics · See trainer feedback</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Key decisions -->
+  <h3 class="text-xl font-semibold text-slate-900 mb-4">Key decisions from Tuesday</h3>
+  <div class="rounded-xl border border-slate-200 bg-white overflow-hidden mb-10">
+    <table class="w-full text-sm">
+      <thead>
+        <tr class="bg-slate-50 text-left">
+          <th class="px-4 py-3 font-medium text-slate-600">Decision</th>
+          <th class="px-4 py-3 font-medium text-slate-600">Why</th>
+          <th class="px-4 py-3 font-medium text-slate-600 w-24">Status</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-200">
+        <tr>
+          <td class="px-4 py-3 font-medium text-slate-900">Move from local desktop to web</td>
+          <td class="px-4 py-3 text-slate-600">Execs won't install 5 GB models. Browser access removes every install barrier.</td>
+          <td class="px-4 py-3"><span class="pill pill-decision">Locked</span></td>
+        </tr>
+        <tr>
+          <td class="px-4 py-3 font-medium text-slate-900">Sell white-label to PR firms</td>
+          <td class="px-4 py-3 text-slate-600">Easier to scale than D2C, aligns with their existing workflow, they own the client relationship already.</td>
+          <td class="px-4 py-3"><span class="pill pill-decision">Locked</span></td>
+        </tr>
+        <tr>
+          <td class="px-4 py-3 font-medium text-slate-900">3 difficulty presets, not 8 scenarios</td>
+          <td class="px-4 py-3 text-slate-600">Easy / Standard / Tough. Trainers supply specificity through topic + prep docs; we ship a flexible engine.</td>
+          <td class="px-4 py-3"><span class="pill pill-decision">Locked</span></td>
+        </tr>
+        <tr>
+          <td class="px-4 py-3 font-medium text-slate-900">ElevenLabs for voice</td>
+          <td class="px-4 py-3 text-slate-600">Realistic voices + multi-language (French-Canadian, non-native English) are deal-breakers for PR use. Costs more than OpenAI TTS — cost tab covers this.</td>
+          <td class="px-4 py-3"><span class="pill pill-decision">Locked</span></td>
+        </tr>
+        <tr>
+          <td class="px-4 py-3 font-medium text-slate-900">Remove podcast artifacts</td>
+          <td class="px-4 py-3 text-slate-600">Cut pilot generation, SEO titles, audio assembly. Focus on the interview + feedback loop only.</td>
+          <td class="px-4 py-3"><span class="pill pill-decision">Locked</span></td>
+        </tr>
+        <tr>
+          <td class="px-4 py-3 font-medium text-slate-900">Prep doc upload + key takeaway field</td>
+          <td class="px-4 py-3 text-slate-600">The AI interviewer grounds its questions in real prep material. The rating surface can measure message discipline against a concrete target.</td>
+          <td class="px-4 py-3"><span class="pill pill-decision">Locked</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Open questions -->
+  <h3 class="text-xl font-semibold text-slate-900 mb-4">Open questions to discuss</h3>
+  <div class="space-y-3 mb-10">
+    <details class="rounded-lg border border-slate-200 bg-white p-4">
+      <summary class="font-medium text-slate-900 flex items-center gap-2"><span class="chevron text-slate-400">▶</span> Should the "difficulty" preset expose a pressure-dial during the session, or just set it at brief time?</summary>
+      <p class="text-sm text-slate-600 mt-3 pl-6">Mid-session pressure adjustment (e.g., trainer watching live can nudge the AI harder) might be powerful for coaching, but adds complexity. Leaning: brief-time only for MVP.</p>
+    </details>
+    <details class="rounded-lg border border-slate-200 bg-white p-4">
+      <summary class="font-medium text-slate-900 flex items-center gap-2"><span class="chevron text-slate-400">▶</span> How much of the feedback do we show to the trainee by default, vs. gated behind the trainer's review?</summary>
+      <p class="text-sm text-slate-600 mt-3 pl-6">Two defaults possible: (a) trainee gets full metrics + suggestions immediately, trainer adds commentary on top, or (b) trainee gets summary only, full feedback unlocks after trainer reviews. Option (a) makes solo practice valuable; option (b) preserves the trainer's role as gatekeeper. Your call.</p>
+    </details>
+    <details class="rounded-lg border border-slate-200 bg-white p-4">
+      <summary class="font-medium text-slate-900 flex items-center gap-2"><span class="chevron text-slate-400">▶</span> Does the white-label go as far as custom domain, or stop at subdomain + branding for MVP?</summary>
+      <p class="text-sm text-slate-600 mt-3 pl-6">Subdomain (<code class="mono text-xs">acmepr.mediatrainer.app</code>) is almost-free. Custom domain (<code class="mono text-xs">coach.acmepr.com</code>) needs DNS + SSL automation — meaningful work. Propose subdomain for MVP, custom domain in gravy tier.</p>
+    </details>
+    <details class="rounded-lg border border-slate-200 bg-white p-4">
+      <summary class="font-medium text-slate-900 flex items-center gap-2"><span class="chevron text-slate-400">▶</span> First-customer profile we anchor on?</summary>
+      <p class="text-sm text-slate-600 mt-3 pl-6">Pricing in tab 2 assumes a small boutique (5–10 execs). If your target first customer is bigger, economics improve; if smaller, we may need to rethink the price floor.</p>
+    </details>
+    <details class="rounded-lg border border-slate-200 bg-white p-4">
+      <summary class="font-medium text-slate-900 flex items-center gap-2"><span class="chevron text-slate-400">▶</span> Do we expose session recordings + transcripts to a "compliance" view for publicly-traded company clients?</summary>
+      <p class="text-sm text-slate-600 mt-3 pl-6">Jen flagged: for public-company execs, a misstatement could be material. PR firms might want audit logs of what the exec practiced saying. Easy to add — just a retention &amp; export story. Worth it?</p>
+    </details>
+  </div>
+
+  <!-- Secondary wedge -->
+  <div class="rounded-xl border border-amber-200 bg-amber-50 p-5 mb-6">
+    <div class="flex items-start gap-3">
+      <div class="text-amber-700 font-semibold text-sm mt-0.5">⌁ Secondary wedge Jen flagged</div>
+    </div>
+    <p class="text-sm text-slate-700 mt-2">
+      Selling to PR firms puts Jen in conversation with companies who may also want podcast production services. The media trainer is a low-friction way in; podcast production is a higher-value follow-on. Worth designing the onboarding flow so this door stays open (e.g., a "want to go further with your exec's voice?" trainer-facing CTA post-first-session).
+    </p>
+  </div>
+</section>
+
+<!-- TAB 2: COST & PRICING -->
+<section class="tab-panel" data-tab="cost">
+  <div class="mb-8">
+    <span class="pill pill-decision mb-3">Unit economics at small-boutique scale</span>
+    <h2 class="text-3xl font-bold tracking-tight text-slate-900 mt-2">Cloud-first costs more per-session — but enables the business.</h2>
+    <p class="text-lg text-slate-600 mt-3 max-w-3xl">
+      Moving to the cloud introduces real variable cost per training session. The question is whether PR-firm pricing supports a defensible margin. Short answer: yes, comfortably, at almost any realistic usage level.
+    </p>
+  </div>
+
+  <!-- Why move to cloud -->
+  <div class="grid md:grid-cols-2 gap-4 mb-10">
+    <div class="rounded-xl border border-slate-200 bg-white p-5">
+      <h3 class="text-sm font-semibold text-slate-600 uppercase tracking-wide mb-3">Local hosting (current prototype)</h3>
+      <ul class="space-y-2 text-sm text-slate-700">
+        <li class="flex gap-2"><span class="text-emerald-600">+</span><span><strong>$0 variable cost</strong> — everything runs on user's laptop.</span></li>
+        <li class="flex gap-2"><span class="text-rose-600">−</span><span>5+ GB download, 6+ GB RAM, GPU recommended — exec adoption ≈ 0%.</span></li>
+        <li class="flex gap-2"><span class="text-rose-600">−</span><span>Per-machine setup and model updates become the trainer's problem.</span></li>
+        <li class="flex gap-2"><span class="text-rose-600">−</span><span>No telemetry path. Trainer can't see what the exec actually did.</span></li>
+        <li class="flex gap-2"><span class="text-rose-600">−</span><span>Supported platforms limited to Windows + macOS desktops. No iPad, no phone, no hotel-room laptop.</span></li>
+      </ul>
+    </div>
+    <div class="rounded-xl border-2 border-cyan-500 bg-cyan-50 p-5">
+      <h3 class="text-sm font-semibold text-cyan-700 uppercase tracking-wide mb-3">Cloud hosting (new direction)</h3>
+      <ul class="space-y-2 text-sm text-slate-700">
+        <li class="flex gap-2"><span class="text-emerald-600">+</span><span>Zero install. Open a link in any browser.</span></li>
+        <li class="flex gap-2"><span class="text-emerald-600">+</span><span>Trainer sees every session in real time, can review async.</span></li>
+        <li class="flex gap-2"><span class="text-emerald-600">+</span><span>White-label branding configurable per PR firm.</span></li>
+        <li class="flex gap-2"><span class="text-emerald-600">+</span><span>Works on any device — critical for execs on the road.</span></li>
+        <li class="flex gap-2"><span class="text-rose-600">−</span><span>~$1.30–$1.80 variable cost per 15-min session (priced below).</span></li>
+        <li class="flex gap-2"><span class="text-rose-600">−</span><span>Fixed ~$50–$150/mo infra regardless of usage.</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Per-session cost breakdown -->
+  <h3 class="text-xl font-semibold text-slate-900 mb-4">What a single 15-minute training session costs us</h3>
+  <div class="rounded-xl border border-slate-200 bg-white overflow-hidden mb-4">
+    <table class="w-full text-sm">
+      <thead>
+        <tr class="bg-slate-50 text-left">
+          <th class="px-4 py-3 font-medium text-slate-600">Line item</th>
+          <th class="px-4 py-3 font-medium text-slate-600">Vendor</th>
+          <th class="px-4 py-3 font-medium text-slate-600">Usage assumption</th>
+          <th class="px-4 py-3 font-medium text-slate-600 text-right">Est. cost</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-200">
+        <tr>
+          <td class="px-4 py-3 font-medium text-slate-900">Speech-to-text</td>
+          <td class="px-4 py-3 text-slate-600">OpenAI Whisper</td>
+          <td class="px-4 py-3 text-slate-600">7.5 min of trainee audio · $0.006/min</td>
+          <td class="px-4 py-3 text-right mono">$0.05</td>
+        </tr>
+        <tr>
+          <td class="px-4 py-3 font-medium text-slate-900">Interviewer LLM</td>
+          <td class="px-4 py-3 text-slate-600">Anthropic Claude Sonnet 4.6</td>
+          <td class="px-4 py-3 text-slate-600">~70 K input / ~4 K output tokens over session</td>
+          <td class="px-4 py-3 text-right mono">$0.28</td>
+        </tr>
+        <tr>
+          <td class="px-4 py-3 font-medium text-slate-900">Voice synthesis</td>
+          <td class="px-4 py-3 text-slate-600">ElevenLabs (Scale tier)</td>
+          <td class="px-4 py-3 text-slate-600">~9,000 chars of AI speech · $0.17/1 K chars</td>
+          <td class="px-4 py-3 text-right mono">$1.53</td>
+        </tr>
+        <tr>
+          <td class="px-4 py-3 font-medium text-slate-900">Post-session grading</td>
+          <td class="px-4 py-3 text-slate-600">Anthropic Claude Haiku 4.5</td>
+          <td class="px-4 py-3 text-slate-600">Transcript + prep doc → JSON report</td>
+          <td class="px-4 py-3 text-right mono">$0.04</td>
+        </tr>
+        <tr class="bg-slate-50">
+          <td class="px-4 py-3 font-semibold text-slate-900" colspan="3">Total variable cost per 15-min session</td>
+          <td class="px-4 py-3 text-right mono font-semibold">$1.90</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="text-xs text-slate-500 mb-10">Note: ElevenLabs dominates the bill. At OpenAI TTS instead, the TTS line would be ~$0.14 and total drops to ~$0.50/session. Discussion point — see next table for sensitivity.</p>
+
+  <!-- ElevenLabs tier sensitivity -->
+  <h3 class="text-xl font-semibold text-slate-900 mb-4">Voice cost sensitivity — as we scale, TTS gets cheaper</h3>
+  <div class="grid md:grid-cols-4 gap-3 mb-10">
+    <div class="rounded-lg border border-slate-200 bg-white p-4">
+      <div class="text-xs text-slate-500 uppercase tracking-wide mb-1">Creator</div>
+      <div class="text-lg font-semibold text-slate-900">$0.22<span class="text-sm font-normal text-slate-500">/1 K chars</span></div>
+      <div class="text-xs text-slate-500 mt-1">$22/mo · up to ~11 sessions</div>
+    </div>
+    <div class="rounded-lg border border-cyan-400 bg-cyan-50 p-4 ring-2 ring-cyan-200">
+      <div class="text-xs text-cyan-700 uppercase tracking-wide mb-1 font-medium">Scale ← we start here</div>
+      <div class="text-lg font-semibold text-slate-900">$0.17<span class="text-sm font-normal text-slate-500">/1 K chars</span></div>
+      <div class="text-xs text-slate-500 mt-1">$330/mo · up to ~220 sessions</div>
+    </div>
+    <div class="rounded-lg border border-slate-200 bg-white p-4">
+      <div class="text-xs text-slate-500 uppercase tracking-wide mb-1">Business</div>
+      <div class="text-lg font-semibold text-slate-900">$0.12<span class="text-sm font-normal text-slate-500">/1 K chars</span></div>
+      <div class="text-xs text-slate-500 mt-1">$1,320/mo · up to ~1,200 sessions</div>
+    </div>
+    <div class="rounded-lg border border-slate-200 bg-white p-4">
+      <div class="text-xs text-slate-500 uppercase tracking-wide mb-1">Enterprise</div>
+      <div class="text-lg font-semibold text-slate-900">~$0.08<span class="text-sm font-normal text-slate-500">/1 K chars</span></div>
+      <div class="text-xs text-slate-500 mt-1">Custom · negotiated</div>
+    </div>
+  </div>
+
+  <!-- Small boutique scenario -->
+  <h3 class="text-xl font-semibold text-slate-900 mb-2">Scenario: small boutique PR firm</h3>
+  <p class="text-sm text-slate-600 mb-4">2 trainers · 7 exec clients · ~10 hours of training per exec per month. This is our anchor customer profile.</p>
+  <div class="grid md:grid-cols-2 gap-4 mb-10">
+    <div class="rounded-xl border border-slate-200 bg-white p-6">
+      <h4 class="text-sm font-semibold text-slate-600 uppercase tracking-wide mb-4">Monthly costs to us</h4>
+      <div class="space-y-3 text-sm">
+        <div class="flex justify-between"><span class="text-slate-700">70 hours ÷ 15-min sessions = 280 sessions</span><span class="mono"></span></div>
+        <div class="flex justify-between"><span class="text-slate-700">Variable @ $1.90/session</span><span class="mono">$532</span></div>
+        <div class="flex justify-between"><span class="text-slate-700">Fixed infra (Vercel, Supabase, domain)</span><span class="mono">$75</span></div>
+        <div class="flex justify-between"><span class="text-slate-700">ElevenLabs Scale commit</span><span class="mono">$330</span></div>
+        <div class="flex justify-between border-t border-slate-200 pt-3 font-semibold"><span>Total cost to us</span><span class="mono">$937</span></div>
+        <div class="text-xs text-slate-500 mt-2">Note: Scale commit already covers most session TTS. Treating it as fixed avoids double-counting — effective variable drops to ~$0.40/session after hitting tier cap, averaging ~$1.15/session blended.</div>
+      </div>
+    </div>
+    <div class="rounded-xl border-2 border-emerald-500 bg-emerald-50 p-6">
+      <h4 class="text-sm font-semibold text-emerald-700 uppercase tracking-wide mb-4">Proposed pricing</h4>
+      <div class="space-y-3 text-sm">
+        <div class="flex justify-between"><span class="text-slate-700">Platform fee (up to 10 seats, white-label)</span><span class="mono">$999 / mo</span></div>
+        <div class="flex justify-between"><span class="text-slate-700">Included hours</span><span class="mono">100 hrs</span></div>
+        <div class="flex justify-between"><span class="text-slate-700">Overage</span><span class="mono">$15 / hr</span></div>
+        <div class="flex justify-between border-t border-emerald-300 pt-3"><span class="text-slate-700">Firm revenue @ 70 hrs usage</span><span class="mono">$999</span></div>
+        <div class="flex justify-between font-semibold"><span>Gross margin</span><span class="mono">~6% · ~$62</span></div>
+        <div class="flex justify-between text-xs text-slate-600 pt-1"><span>Gross margin at typical 50 hr usage</span><span class="mono">~25%</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="rounded-xl border border-slate-200 bg-white p-6 mb-10">
+    <h4 class="text-base font-semibold text-slate-900 mb-3">The pricing floor — what it takes to be viable</h4>
+    <p class="text-sm text-slate-700 leading-relaxed mb-3">
+      At small-boutique scale, <strong>$999/mo for 100 included hours</strong> is roughly break-even if the firm actually uses all 100 hours, and comfortably profitable (~25% GM) at typical utilization of 50–70 hours. The pricing only breaks down if: (a) a firm buys a seat and barely uses it (great for us), or (b) the firm goes heavily over 100 hours, in which case overage billing ($15/hr) puts us back at healthy margin.
+    </p>
+    <p class="text-sm text-slate-700 leading-relaxed mb-3">
+      <strong>Reference point:</strong> PR firms typically charge their exec clients $2,000–$5,000 for a one-off media training engagement today. Giving their exec continuous practice access for effectively ~$100/seat/month is an obvious upsell at a tiny fraction of that price. The PR firm's internal margin on passing the tool through to clients is where most of the value lands — they can mark it up to $250–$500/seat/mo and still be delivering a steal.
+    </p>
+    <p class="text-sm text-slate-700 leading-relaxed">
+      <strong>The headroom:</strong> move to ElevenLabs Business tier once we have 4–5 customers — TTS cost drops from $0.17 to $0.12 per 1 K chars, shaving ~$0.45/session. That's pure margin expansion without changing the customer's experience.
+    </p>
+  </div>
+
+  <!-- Larger tier reference -->
+  <h3 class="text-xl font-semibold text-slate-900 mb-4">Reference: what this looks like at bigger scale</h3>
+  <div class="rounded-xl border border-slate-200 bg-white overflow-hidden mb-10">
+    <table class="w-full text-sm">
+      <thead>
+        <tr class="bg-slate-50 text-left">
+          <th class="px-4 py-3 font-medium text-slate-600">Firm size</th>
+          <th class="px-4 py-3 font-medium text-slate-600">Execs</th>
+          <th class="px-4 py-3 font-medium text-slate-600">Hours/mo</th>
+          <th class="px-4 py-3 font-medium text-slate-600 text-right">Our cost</th>
+          <th class="px-4 py-3 font-medium text-slate-600 text-right">Proposed price</th>
+          <th class="px-4 py-3 font-medium text-slate-600 text-right">Gross margin</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-200">
+        <tr>
+          <td class="px-4 py-3 font-medium text-slate-900">Boutique <span class="pill pill-decision ml-1">anchor</span></td>
+          <td class="px-4 py-3 text-slate-600">5–10</td>
+          <td class="px-4 py-3 text-slate-600">50–100</td>
+          <td class="px-4 py-3 text-right mono">$750–940</td>
+          <td class="px-4 py-3 text-right mono">$999</td>
+          <td class="px-4 py-3 text-right mono">6–25%</td>
+        </tr>
+        <tr>
+          <td class="px-4 py-3 font-medium text-slate-900">Mid-market</td>
+          <td class="px-4 py-3 text-slate-600">20–50</td>
+          <td class="px-4 py-3 text-slate-600">200–500</td>
+          <td class="px-4 py-3 text-right mono">$1,600–2,400</td>
+          <td class="px-4 py-3 text-right mono">$3,500</td>
+          <td class="px-4 py-3 text-right mono">~50%</td>
+        </tr>
+        <tr>
+          <td class="px-4 py-3 font-medium text-slate-900">Enterprise</td>
+          <td class="px-4 py-3 text-slate-600">100+</td>
+          <td class="px-4 py-3 text-slate-600">1,000+</td>
+          <td class="px-4 py-3 text-right mono">$5k–8k</td>
+          <td class="px-4 py-3 text-right mono">$12k+</td>
+          <td class="px-4 py-3 text-right mono">60%+</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="bg-slate-50 px-4 py-3 text-xs text-slate-500">
+      All figures directional. Real pricing is a negotiation; the point is to show the model works at every tier, not to lock in numbers.
+    </div>
+  </div>
+</section>
+
+<!-- TAB 3: MVP vs GRAVY -->
+<section class="tab-panel" data-tab="features">
+  <div class="mb-8">
+    <span class="pill pill-decision mb-3">What ships first, what comes later</span>
+    <h2 class="text-3xl font-bold tracking-tight text-slate-900 mt-2">MVP is everything we need to get to a paid pilot with one PR firm.</h2>
+    <p class="text-lg text-slate-600 mt-3 max-w-3xl">
+      Roughly: sign up → brief → session → review → trainer comments → repeat. Everything else is gravy, scheduled into later releases with cost context attached so we can trade off when to add each.
+    </p>
+  </div>
+
+  <div class="grid md:grid-cols-2 gap-5 mb-8">
+    <!-- MVP column -->
+    <div class="rounded-xl border-2 border-emerald-500 bg-emerald-50 p-6">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold text-emerald-800">MVP — ships for first paid pilot</h3>
+        <span class="pill pill-mvp">~6–8 wks</span>
+      </div>
+      <ul class="space-y-3 text-sm text-slate-800">
+        <li class="flex gap-2"><span class="text-emerald-600 font-bold mt-0.5">✓</span><div><strong>White-label branding per org</strong> — logo, colors, subdomain. PR firm configures once.</div></li>
+        <li class="flex gap-2"><span class="text-emerald-600 font-bold mt-0.5">✓</span><div><strong>Three-tier auth</strong> — PR firm admin → trainer → trainee, with email / Google signup.</div></li>
+        <li class="flex gap-2"><span class="text-emerald-600 font-bold mt-0.5">✓</span><div><strong>Trainer dashboard</strong> — list of execs, recent sessions, assign/prepare a new session.</div></li>
+        <li class="flex gap-2"><span class="text-emerald-600 font-bold mt-0.5">✓</span><div><strong>Session brief form</strong> — topic, exec role + organization, prep doc upload (PDF / DOCX), desired key takeaway, difficulty preset.</div></li>
+        <li class="flex gap-2"><span class="text-emerald-600 font-bold mt-0.5">✓</span><div><strong>Three difficulty presets</strong> — Cozy / Standard / Tough, driving interviewer tone and pushback level.</div></li>
+        <li class="flex gap-2"><span class="text-emerald-600 font-bold mt-0.5">✓</span><div><strong>Live voice session</strong> — real-time two-way audio, VAD-based turn taking, ElevenLabs voice, streaming transcript visible.</div></li>
+        <li class="flex gap-2"><span class="text-emerald-600 font-bold mt-0.5">✓</span><div><strong>Multiple voices + languages</strong> — M/F, accent selection, French &amp; Spanish at launch (ElevenLabs multilingual).</div></li>
+        <li class="flex gap-2"><span class="text-emerald-600 font-bold mt-0.5">✓</span><div><strong>Session review page</strong> — transcript synced to audio, metrics panel, feedback summary.</div></li>
+        <li class="flex gap-2"><span class="text-emerald-600 font-bold mt-0.5">✓</span><div><strong>Core metrics</strong> — duration, WPM, filler-word count, silence %, message-hit rate vs prep doc, conciseness score, composure score.</div></li>
+        <li class="flex gap-2"><span class="text-emerald-600 font-bold mt-0.5">✓</span><div><strong>Constructive feedback</strong> — 3 strengths + 3 improvements, "bad news sandwich" framing.</div></li>
+        <li class="flex gap-2"><span class="text-emerald-600 font-bold mt-0.5">✓</span><div><strong>Trainer review tools</strong> — timestamped comments on transcript, play back with exec's annotations visible.</div></li>
+        <li class="flex gap-2"><span class="text-emerald-600 font-bold mt-0.5">✓</span><div><strong>Compare two attempts</strong> — side-by-side of same brief re-run, metrics delta.</div></li>
+        <li class="flex gap-2"><span class="text-emerald-600 font-bold mt-0.5">✓</span><div><strong>Usage limits</strong> — hours-per-month cap enforced server-side, overage billed or gated.</div></li>
+      </ul>
+    </div>
+
+    <!-- Gravy column -->
+    <div class="rounded-xl border-2 border-amber-400 bg-amber-50 p-6">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold text-amber-800">Gravy — later releases, priced to trade off</h3>
+        <span class="pill pill-gravy">Roadmap</span>
+      </div>
+      <ul class="space-y-3 text-sm text-slate-800">
+        <li class="flex gap-2"><span class="text-amber-700 font-bold mt-0.5">★</span><div><strong>Interviewer-specific research</strong> — input a journalist's name, AI researches their style, past work, typical questions; generates a briefing doc.<br/><span class="text-xs text-slate-600">~2 wks engineering · adds ~$0.50/session for research calls</span></div></li>
+        <li class="flex gap-2"><span class="text-amber-700 font-bold mt-0.5">★</span><div><strong>Inflection &amp; tone analysis</strong> — beyond transcript, assess whether exec sounds passionate vs. flat.<br/><span class="text-xs text-slate-600">~3 wks · audio-model hosting cost TBD</span></div></li>
+        <li class="flex gap-2"><span class="text-amber-700 font-bold mt-0.5">★</span><div><strong>Red-flag word detection</strong> — trainer-configurable watch list ("ruminate", "specifically", "especially", etc.).<br/><span class="text-xs text-slate-600">~3 days · $0 extra</span></div></li>
+        <li class="flex gap-2"><span class="text-amber-700 font-bold mt-0.5">★</span><div><strong>Idiom &amp; grammar analysis</strong> — for non-native English speakers, flag expressions that don't translate well.<br/><span class="text-xs text-slate-600">~1 wk · marginal API cost</span></div></li>
+        <li class="flex gap-2"><span class="text-amber-700 font-bold mt-0.5">★</span><div><strong>Tough-question redirect scoring</strong> — evaluate how gracefully the exec pivots from a dangerous question.<br/><span class="text-xs text-slate-600">~1 wk · folds into existing composure score</span></div></li>
+        <li class="flex gap-2"><span class="text-amber-700 font-bold mt-0.5">★</span><div><strong>Gamified post-session</strong> — replay moments and let the exec pick from multiple-choice better responses, like an interactive coach.<br/><span class="text-xs text-slate-600">~3 wks · Claude generates alternative responses</span></div></li>
+        <li class="flex gap-2"><span class="text-amber-700 font-bold mt-0.5">★</span><div><strong>Storytelling / imagery scoring</strong> — did they paint pictures with their words?<br/><span class="text-xs text-slate-600">~5 days · prompt-engineering work</span></div></li>
+        <li class="flex gap-2"><span class="text-amber-700 font-bold mt-0.5">★</span><div><strong>Compliance &amp; audit view</strong> — for public-company clients, exportable session logs + retention policy.<br/><span class="text-xs text-slate-600">~1 wk</span></div></li>
+        <li class="flex gap-2"><span class="text-amber-700 font-bold mt-0.5">★</span><div><strong>Custom domain white-label</strong> — <code class="mono text-xs">coach.clientpr.com</code> rather than just a subdomain.<br/><span class="text-xs text-slate-600">~1 wk · DNS + SSL automation</span></div></li>
+        <li class="flex gap-2"><span class="text-amber-700 font-bold mt-0.5">★</span><div><strong>Live trainer observation mode</strong> — trainer joins the session silently, can nudge AI difficulty mid-conversation.<br/><span class="text-xs text-slate-600">~2 wks</span></div></li>
+        <li class="flex gap-2"><span class="text-amber-700 font-bold mt-0.5">★</span><div><strong>Training programs</strong> — multi-session curricula ("8-week CEO media prep"), progress tracking.<br/><span class="text-xs text-slate-600">~3 wks</span></div></li>
+        <li class="flex gap-2"><span class="text-amber-700 font-bold mt-0.5">★</span><div><strong>Stripe-billed self-serve</strong> — smaller firms sign up without a sales call.<br/><span class="text-xs text-slate-600">~1 wk</span></div></li>
+        <li class="flex gap-2"><span class="text-amber-700 font-bold mt-0.5">★</span><div><strong>Podcast-production upsell path</strong> — post-session CTA funneling into Jen's production service.<br/><span class="text-xs text-slate-600">~2 days · mostly UX/copy</span></div></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Explicit non-goals -->
+  <div class="rounded-xl border border-rose-200 bg-rose-50 p-5">
+    <h4 class="text-sm font-semibold text-rose-800 uppercase tracking-wide mb-3">Explicit non-goals (don't re-raise without good reason)</h4>
+    <div class="grid md:grid-cols-2 gap-2 text-sm text-slate-700">
+      <div>· Audio stitching / pilot episode generation</div>
+      <div>· SEO titles &amp; show notes</div>
+      <div>· Client-side LLM or local model downloads</div>
+      <div>· Native mobile apps (web-responsive only)</div>
+      <div>· Multi-org hierarchies (PR firm-of-PR-firms)</div>
+      <div>· Custom voice cloning at launch</div>
+      <div>· Video / camera-based analysis</div>
+      <div>· Public "community" or shared-persona marketplace</div>
+    </div>
+  </div>
+</section>
+
+<!-- TAB 4: PRODUCT MOCK -->
+<section class="tab-panel" data-tab="mock">
+  <div class="mb-6">
+    <span class="pill pill-decision mb-3">Clickable walkthrough</span>
+    <h2 class="text-3xl font-bold tracking-tight text-slate-900 mt-2">What this actually feels like to use.</h2>
+    <p class="text-base text-slate-600 mt-3 max-w-3xl">
+      Five screens, covering the core flow from PR firm admin setup through an exec completing a session. Use the navigator to step through — the annotations on the right highlight the design decisions worth debating.
+    </p>
+  </div>
+
+  <!-- Mock navigation -->
+  <div class="flex items-center justify-between mb-5 bg-white rounded-lg border border-slate-200 px-4 py-3">
+    <button id="mockPrev" class="flex items-center gap-2 text-sm text-slate-600 hover:text-slate-900 disabled:text-slate-300 disabled:cursor-not-allowed" disabled>
+      <span>◀</span> Previous
+    </button>
+    <div class="flex items-center gap-3">
+      <div class="flex gap-1.5" id="mockDots"></div>
+      <span class="text-xs text-slate-500 ml-2 mono" id="mockCounter">Screen 1 of 5</span>
+    </div>
+    <button id="mockNext" class="flex items-center gap-2 text-sm text-slate-600 hover:text-slate-900">
+      Next <span>▶</span>
+    </button>
+  </div>
+
+  <!-- Screen 1: White-label admin -->
+  <div class="mock-screen" data-screen="1" data-active="true">
+    <div class="mb-3"><span class="pill pill-decision">Screen 1 · PR firm admin</span> <span class="text-sm text-slate-600 ml-2">White-label setup — done once, per firm</span></div>
+    <div class="grid md:grid-cols-3 gap-5">
+      <div class="md:col-span-2 rounded-xl border border-slate-200 bg-white overflow-hidden shadow-sm">
+        <!-- Header bar -->
+        <div class="bg-slate-900 text-white px-4 py-2.5 flex items-center gap-3 text-xs">
+          <div class="flex gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span><span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span></div>
+          <span class="text-slate-400 mono">acmepr.mediatrainer.app/admin</span>
+        </div>
+        <div class="p-6">
+          <div class="flex items-center justify-between mb-6">
+            <div>
+              <div class="text-xs text-slate-500 uppercase tracking-wide mb-0.5">Admin — Acme PR</div>
+              <h3 class="text-lg font-semibold">Brand &amp; white-label setup</h3>
+            </div>
+            <div class="text-xs text-slate-500 mono">Step 2 of 4</div>
+          </div>
+          <div class="space-y-5">
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-1.5">Your logo</label>
+              <div class="flex items-center gap-4">
+                <div class="w-20 h-20 rounded-lg border-2 border-dashed border-slate-300 flex items-center justify-center text-slate-400 text-xs">Logo</div>
+                <button class="text-sm text-cyan-700 hover:text-cyan-800 font-medium">Upload image</button>
+              </div>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-1.5">Primary brand color</label>
+              <div class="flex items-center gap-2">
+                <div class="w-10 h-10 rounded-lg bg-indigo-600 ring-2 ring-indigo-200"></div>
+                <input type="text" value="#4F46E5" class="mono text-sm border border-slate-300 rounded-md px-3 py-1.5 w-32" />
+                <div class="flex gap-1.5 ml-2">
+                  <button class="w-7 h-7 rounded-md bg-indigo-600"></button>
+                  <button class="w-7 h-7 rounded-md bg-rose-600"></button>
+                  <button class="w-7 h-7 rounded-md bg-emerald-600"></button>
+                  <button class="w-7 h-7 rounded-md bg-slate-700"></button>
+                </div>
+              </div>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-1.5">Your subdomain</label>
+              <div class="flex items-center">
+                <input type="text" value="acmepr" class="border border-slate-300 rounded-l-md px-3 py-1.5 w-40 focus:outline-none focus:border-cyan-500" />
+                <span class="bg-slate-100 border border-l-0 border-slate-300 rounded-r-md px-3 py-1.5 text-sm text-slate-600 mono">.mediatrainer.app</span>
+                <span class="ml-3 text-xs text-emerald-600">✓ available</span>
+              </div>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-1.5">Display name for trainees</label>
+              <input type="text" value="Acme PR Media Training" class="border border-slate-300 rounded-md px-3 py-1.5 w-full focus:outline-none focus:border-cyan-500" />
+            </div>
+            <div class="flex gap-3 pt-4 border-t border-slate-200">
+              <button class="px-4 py-2 text-sm text-slate-600 hover:text-slate-900">Back</button>
+              <button class="px-4 py-2 text-sm bg-cyan-600 hover:bg-cyan-700 text-white rounded-md font-medium">Save &amp; continue</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="space-y-4">
+        <div class="annotation pl-4">
+          <div class="text-xs font-semibold text-cyan-700 uppercase tracking-wide mb-1">Design note</div>
+          <p class="text-sm text-slate-700">Keep setup to 4 linear steps — upload logo, pick color, claim subdomain, invite trainers. Most white-label tools overcomplicate this; simplicity is the differentiator.</p>
+        </div>
+        <div class="annotation pl-4">
+          <div class="text-xs font-semibold text-cyan-700 uppercase tracking-wide mb-1">Tech note</div>
+          <p class="text-sm text-slate-700">Subdomain is an <code class="mono text-xs">organizations.subdomain</code> column, looked up at request time. Trainees hit <code class="mono text-xs">acmepr.mediatrainer.app/login</code> and see the Acme brand — never ours.</p>
+        </div>
+        <div class="annotation pl-4">
+          <div class="text-xs font-semibold text-cyan-700 uppercase tracking-wide mb-1">Open question</div>
+          <p class="text-sm text-slate-700">Do we offer a small theme library (5 color presets) or full hex picker? Hex is more flexible but invites ugly results.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Screen 2: Trainer dashboard -->
+  <div class="mock-screen" data-screen="2">
+    <div class="mb-3"><span class="pill pill-decision">Screen 2 · Trainer view</span> <span class="text-sm text-slate-600 ml-2">Trainer's home screen — sees their roster of execs</span></div>
+    <div class="grid md:grid-cols-3 gap-5">
+      <div class="md:col-span-2 rounded-xl border border-slate-200 bg-white overflow-hidden shadow-sm">
+        <div class="bg-slate-900 text-white px-4 py-2.5 flex items-center gap-3 text-xs">
+          <div class="flex gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span><span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span></div>
+          <span class="text-slate-400 mono">acmepr.mediatrainer.app/dashboard</span>
+        </div>
+        <div class="p-6">
+          <div class="flex items-center justify-between mb-5">
+            <div>
+              <div class="text-xs text-slate-500 uppercase tracking-wide mb-0.5">Trainer — Sarah Mills</div>
+              <h3 class="text-lg font-semibold">My trainees</h3>
+            </div>
+            <button class="px-3 py-1.5 text-sm bg-cyan-600 hover:bg-cyan-700 text-white rounded-md font-medium">+ New session</button>
+          </div>
+          <div class="space-y-3">
+            <!-- Trainee row 1 -->
+            <div class="rounded-lg border border-slate-200 p-4 hover:border-slate-300 transition">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center font-semibold">DK</div>
+                  <div>
+                    <div class="font-medium text-slate-900">Dana Klein</div>
+                    <div class="text-xs text-slate-500">CEO · BrightWave Health · 4 sessions</div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-4">
+                  <div class="text-right">
+                    <div class="text-xs text-slate-500">Last session</div>
+                    <div class="text-sm font-medium text-slate-900">Yesterday · 78/100</div>
+                  </div>
+                  <div class="text-slate-400">›</div>
+                </div>
+              </div>
+            </div>
+            <!-- Trainee row 2 -->
+            <div class="rounded-lg border border-slate-200 p-4 hover:border-slate-300 transition">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-semibold">RO</div>
+                  <div>
+                    <div class="font-medium text-slate-900">Raj Obasanjo</div>
+                    <div class="text-xs text-slate-500">VP Comms · Strata Capital · 7 sessions</div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-4">
+                  <div class="text-right">
+                    <div class="text-xs text-slate-500">Last session</div>
+                    <div class="text-sm font-medium text-slate-900">3 days ago · 85/100</div>
+                  </div>
+                  <div class="text-slate-400">›</div>
+                </div>
+              </div>
+            </div>
+            <!-- Trainee row 3 -->
+            <div class="rounded-lg border border-slate-200 p-4 hover:border-slate-300 transition">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center font-semibold">LW</div>
+                  <div>
+                    <div class="font-medium text-slate-900">Lucia Weng</div>
+                    <div class="text-xs text-slate-500">Founder · Helio Grids · 2 sessions · <span class="text-rose-600">2 unread</span></div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-4">
+                  <div class="text-right">
+                    <div class="text-xs text-slate-500">Last session</div>
+                    <div class="text-sm font-medium text-slate-900">Today · 62/100</div>
+                  </div>
+                  <div class="text-slate-400">›</div>
+                </div>
+              </div>
+            </div>
+            <!-- Trainee row 4 -->
+            <div class="rounded-lg border border-slate-200 p-4 hover:border-slate-300 transition">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-full bg-rose-100 text-rose-700 flex items-center justify-center font-semibold">MT</div>
+                  <div>
+                    <div class="font-medium text-slate-900">Mateus Teixeira</div>
+                    <div class="text-xs text-slate-500">CMO · Orbital Labs · 1 session · onboarded today</div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-4">
+                  <div class="text-right">
+                    <div class="text-xs text-slate-500">Last session</div>
+                    <div class="text-sm text-slate-500">Not yet</div>
+                  </div>
+                  <div class="text-slate-400">›</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="mt-5 pt-5 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500">
+            <span>4 of 7 execs shown</span>
+            <span>Usage this month: 42 / 100 hours</span>
+          </div>
+        </div>
+      </div>
+      <div class="space-y-4">
+        <div class="annotation pl-4">
+          <div class="text-xs font-semibold text-cyan-700 uppercase tracking-wide mb-1">Design note</div>
+          <p class="text-sm text-slate-700">The trainer's default view is the roster, not a feed. Trainers think in terms of "who do I need to check on" — not "what happened today."</p>
+        </div>
+        <div class="annotation pl-4">
+          <div class="text-xs font-semibold text-cyan-700 uppercase tracking-wide mb-1">Rating surface</div>
+          <p class="text-sm text-slate-700">The 0–100 score on each row is the composite rating, Opus-Clips-style. One number the trainer can eyeball; drill in for the breakdown.</p>
+        </div>
+        <div class="annotation pl-4">
+          <div class="text-xs font-semibold text-cyan-700 uppercase tracking-wide mb-1">Usage footer</div>
+          <p class="text-sm text-slate-700">Running usage is always visible. Avoids surprise overage. Drives accountability to the firm's purchase.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Screen 3: Session brief -->
+  <div class="mock-screen" data-screen="3">
+    <div class="mb-3"><span class="pill pill-decision">Screen 3 · Brief setup</span> <span class="text-sm text-slate-600 ml-2">Trainer prepares a session for the exec — or exec does it themselves</span></div>
+    <div class="grid md:grid-cols-3 gap-5">
+      <div class="md:col-span-2 rounded-xl border border-slate-200 bg-white overflow-hidden shadow-sm">
+        <div class="bg-slate-900 text-white px-4 py-2.5 flex items-center gap-3 text-xs">
+          <div class="flex gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span><span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span></div>
+          <span class="text-slate-400 mono">acmepr.mediatrainer.app/session/new</span>
+        </div>
+        <div class="p-6">
+          <div class="flex items-center justify-between mb-6">
+            <div>
+              <div class="text-xs text-slate-500 uppercase tracking-wide mb-0.5">New session · for Dana Klein</div>
+              <h3 class="text-lg font-semibold">Prepare the brief</h3>
+            </div>
+          </div>
+          <div class="space-y-5">
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-1.5">Topic</label>
+              <input type="text" value="Response to Q2 earnings miss and path to reinstating guidance" class="border border-slate-300 rounded-md px-3 py-2 w-full focus:outline-none focus:border-cyan-500" />
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1.5">Exec's role</label>
+                <input type="text" value="CEO, BrightWave Health" class="border border-slate-300 rounded-md px-3 py-2 w-full focus:outline-none focus:border-cyan-500" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1.5">Target duration</label>
+                <select class="border border-slate-300 rounded-md px-3 py-2 w-full bg-white">
+                  <option>10 minutes</option>
+                  <option selected>15 minutes</option>
+                  <option>30 minutes</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-1.5">Interviewer difficulty</label>
+              <div class="grid grid-cols-3 gap-2">
+                <div class="preset-card border-2 border-slate-200 rounded-lg p-3 text-center" data-preset="cozy">
+                  <div class="text-2xl mb-1">🙂</div>
+                  <div class="font-semibold text-sm">Cozy</div>
+                  <div class="text-xs text-slate-500 mt-0.5">Friendly, warm-up feel</div>
+                </div>
+                <div class="preset-card border-2 border-slate-200 rounded-lg p-3 text-center" data-preset="standard" data-selected="true">
+                  <div class="text-2xl mb-1">😐</div>
+                  <div class="font-semibold text-sm">Standard</div>
+                  <div class="text-xs text-slate-500 mt-0.5">Professional, probing</div>
+                </div>
+                <div class="preset-card border-2 border-slate-200 rounded-lg p-3 text-center" data-preset="tough">
+                  <div class="text-2xl mb-1">😬</div>
+                  <div class="font-semibold text-sm">Tough</div>
+                  <div class="text-xs text-slate-500 mt-0.5">Hostile, pressuring</div>
+                </div>
+              </div>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-1.5">Prep documents <span class="text-xs text-slate-500 font-normal">— AI uses these to ground questions</span></label>
+              <div class="border-2 border-dashed border-slate-300 rounded-lg p-4 flex items-center justify-between">
+                <div class="flex items-center gap-2 text-sm text-slate-600">
+                  <span class="text-slate-400">📎</span>
+                  <span>Q2-2026-talking-points.pdf</span>
+                  <span class="text-xs text-slate-400">· 142 KB</span>
+                </div>
+                <button class="text-xs text-slate-500 hover:text-slate-700">Remove</button>
+              </div>
+              <button class="mt-2 text-sm text-cyan-700 hover:text-cyan-800 font-medium">+ Add another doc</button>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-1.5">Desired key takeaway <span class="text-xs text-slate-500 font-normal">— what the exec needs to land</span></label>
+              <textarea class="border border-slate-300 rounded-md px-3 py-2 w-full h-20 focus:outline-none focus:border-cyan-500" placeholder="e.g., 'We missed Q2 but the acquisition we announced is the reason — long-term thesis intact, Q4 guidance reinstated.'">We missed Q2 but the acquisition we announced is the reason — long-term thesis intact, Q4 guidance reinstated.</textarea>
+            </div>
+            <div class="flex gap-3 pt-4 border-t border-slate-200">
+              <button class="px-4 py-2 text-sm text-slate-600 hover:text-slate-900">Cancel</button>
+              <button class="px-4 py-2 text-sm bg-cyan-600 hover:bg-cyan-700 text-white rounded-md font-medium">Start session</button>
+              <button class="px-4 py-2 text-sm text-cyan-700 hover:text-cyan-800 rounded-md font-medium">Assign to Dana instead</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="space-y-4">
+        <div class="annotation pl-4">
+          <div class="text-xs font-semibold text-cyan-700 uppercase tracking-wide mb-1">The core of Jen's call</div>
+          <p class="text-sm text-slate-700">Three presets, not eight personas. Trainer supplies the specificity through topic + prep docs. Flexible, simple.</p>
+        </div>
+        <div class="annotation pl-4">
+          <div class="text-xs font-semibold text-cyan-700 uppercase tracking-wide mb-1">Prep doc upload</div>
+          <p class="text-sm text-slate-700">PDFs, DOCX, press releases. AI extracts key messaging and asks questions grounded in it. Also used to score message-hit rate post-session.</p>
+        </div>
+        <div class="annotation pl-4">
+          <div class="text-xs font-semibold text-cyan-700 uppercase tracking-wide mb-1">Key takeaway</div>
+          <p class="text-sm text-slate-700">Explicit target statement. Post-session grading measures how well they landed this specific message. Huge differentiator over generic "how'd I do?" feedback.</p>
+        </div>
+        <div class="annotation pl-4">
+          <div class="text-xs font-semibold text-cyan-700 uppercase tracking-wide mb-1">Two launch paths</div>
+          <p class="text-sm text-slate-700">Trainer can run session themselves (demo/check), OR assign to exec to complete solo. Covers both collab modes.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Screen 4: Live session -->
+  <div class="mock-screen" data-screen="4">
+    <div class="mb-3"><span class="pill pill-decision">Screen 4 · Live session</span> <span class="text-sm text-slate-600 ml-2">The conversation in progress</span></div>
+    <div class="grid md:grid-cols-3 gap-5">
+      <div class="md:col-span-2 rounded-xl border border-slate-200 bg-slate-900 overflow-hidden shadow-sm">
+        <div class="bg-slate-800 text-white px-4 py-2.5 flex items-center justify-between text-xs">
+          <div class="flex items-center gap-3">
+            <div class="flex gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span><span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span></div>
+            <span class="text-slate-400 mono">acmepr.mediatrainer.app/session/a7f...</span>
+          </div>
+          <div class="flex items-center gap-2 text-emerald-400 mono"><span class="w-2 h-2 bg-emerald-400 rounded-full animate-pulse"></span>REC · 04:18 / 15:00</div>
+        </div>
+        <div class="p-6 text-white">
+          <div class="flex items-center justify-between mb-6">
+            <div>
+              <div class="text-xs text-slate-400 uppercase tracking-wide mb-0.5">Session in progress · Standard difficulty</div>
+              <h3 class="text-lg font-semibold">Response to Q2 earnings miss</h3>
+            </div>
+            <button class="px-3 py-1.5 text-sm bg-rose-600 hover:bg-rose-700 text-white rounded-md font-medium">End session</button>
+          </div>
+
+          <!-- Live conversation -->
+          <div class="space-y-3 mb-6">
+            <div class="flex gap-3">
+              <div class="w-8 h-8 rounded-full bg-indigo-500 flex items-center justify-center text-xs font-semibold flex-shrink-0">AI</div>
+              <div class="flex-1 bg-slate-800 rounded-lg p-3 text-sm">
+                So — you've just missed your Q2 guidance for the second quarter in a row. Walk me through what happened, and be specific. I'm going to push back on hand-waving.
+              </div>
+            </div>
+            <div class="flex gap-3 justify-end">
+              <div class="flex-1 bg-cyan-900/40 border border-cyan-700/50 rounded-lg p-3 text-sm text-cyan-100">
+                Sure — the miss this quarter was driven almost entirely by the Nexton acquisition we announced in April. We took a one-time integration charge, and that's what put us below the range.
+              </div>
+              <div class="w-8 h-8 rounded-full bg-cyan-500 flex items-center justify-center text-xs font-semibold flex-shrink-0">DK</div>
+            </div>
+            <div class="flex gap-3">
+              <div class="w-8 h-8 rounded-full bg-indigo-500 flex items-center justify-center text-xs font-semibold flex-shrink-0">AI</div>
+              <div class="flex-1 bg-slate-800 rounded-lg p-3 text-sm">
+                A "one-time" charge. You said that last quarter too, about a different acquisition. At what point do these stop being one-time and start being how BrightWave actually runs?
+              </div>
+            </div>
+            <div class="flex gap-3 justify-end">
+              <div class="flex-1 rounded-lg p-3 text-sm text-cyan-100 bg-cyan-900/40 border border-cyan-700/50 flex items-center gap-2">
+                <span class="inline-flex gap-0.5 items-end h-6">
+                  <span class="waveform-bar" style="height: 16px;"></span>
+                  <span class="waveform-bar" style="height: 22px;"></span>
+                  <span class="waveform-bar" style="height: 12px;"></span>
+                  <span class="waveform-bar" style="height: 28px;"></span>
+                  <span class="waveform-bar" style="height: 18px;"></span>
+                  <span class="waveform-bar" style="height: 24px;"></span>
+                  <span class="waveform-bar" style="height: 14px;"></span>
+                  <span class="waveform-bar" style="height: 20px;"></span>
+                </span>
+                <span class="text-cyan-300 italic text-xs">Dana is speaking...</span>
+              </div>
+              <div class="w-8 h-8 rounded-full bg-cyan-500 flex items-center justify-center text-xs font-semibold flex-shrink-0">DK</div>
+            </div>
+          </div>
+
+          <!-- Status bar -->
+          <div class="pt-4 border-t border-slate-700 flex items-center justify-between text-xs text-slate-400">
+            <div class="flex items-center gap-4">
+              <div><span class="text-emerald-400">●</span> Mic on</div>
+              <div><span class="text-slate-500">○</span> Pause &amp; reset</div>
+            </div>
+            <div>AI voice: Olivia (UK English)</div>
+          </div>
+        </div>
+      </div>
+      <div class="space-y-4">
+        <div class="annotation pl-4">
+          <div class="text-xs font-semibold text-cyan-700 uppercase tracking-wide mb-1">Dark UI deliberately</div>
+          <p class="text-sm text-slate-700">Live session is a focus mode. Dark theme, quiet chrome, everything except the conversation hidden. The exec should feel like they're on camera, not filling out a form.</p>
+        </div>
+        <div class="annotation pl-4">
+          <div class="text-xs font-semibold text-cyan-700 uppercase tracking-wide mb-1">Streaming transcript</div>
+          <p class="text-sm text-slate-700">Transcript is visible in real time. Some execs find this distracting — we'll ship a toggle.</p>
+        </div>
+        <div class="annotation pl-4">
+          <div class="text-xs font-semibold text-cyan-700 uppercase tracking-wide mb-1">Pause &amp; reset</div>
+          <p class="text-sm text-slate-700">Escape hatch if the exec gets overwhelmed — pauses the clock, AI softens pressure on resume. Especially important for Tough mode.</p>
+        </div>
+        <div class="annotation pl-4">
+          <div class="text-xs font-semibold text-cyan-700 uppercase tracking-wide mb-1">Pipeline</div>
+          <p class="text-sm text-slate-700">Mic → browser VAD → Whisper → Claude → ElevenLabs → playback. Target: under 2 seconds end-to-end latency.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Screen 5: Review page -->
+  <div class="mock-screen" data-screen="5">
+    <div class="mb-3"><span class="pill pill-decision">Screen 5 · Review</span> <span class="text-sm text-slate-600 ml-2">What the exec (and trainer) sees after the session</span></div>
+    <div class="grid md:grid-cols-3 gap-5">
+      <div class="md:col-span-2 rounded-xl border border-slate-200 bg-white overflow-hidden shadow-sm">
+        <div class="bg-slate-900 text-white px-4 py-2.5 flex items-center gap-3 text-xs">
+          <div class="flex gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span><span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span></div>
+          <span class="text-slate-400 mono">acmepr.mediatrainer.app/session/a7f/review</span>
+        </div>
+        <div class="p-6">
+          <div class="flex items-center justify-between mb-5">
+            <div>
+              <div class="text-xs text-slate-500 uppercase tracking-wide mb-0.5">Session review · Dana Klein</div>
+              <h3 class="text-lg font-semibold">Response to Q2 earnings miss · Standard difficulty</h3>
+              <div class="text-xs text-slate-500 mt-0.5">15:02 · Today 10:24 AM</div>
+            </div>
+            <div class="text-center">
+              <div class="text-4xl font-bold text-cyan-700">78<span class="text-lg text-slate-400">/100</span></div>
+              <div class="text-xs text-slate-500 mt-0.5">+6 from last attempt</div>
+            </div>
+          </div>
+
+          <!-- Metrics grid -->
+          <div class="grid grid-cols-4 gap-3 mb-6">
+            <div class="rounded-lg bg-slate-50 p-3">
+              <div class="text-xs text-slate-500">Clarity</div>
+              <div class="text-xl font-semibold text-slate-900">82</div>
+            </div>
+            <div class="rounded-lg bg-slate-50 p-3">
+              <div class="text-xs text-slate-500">Composure</div>
+              <div class="text-xl font-semibold text-slate-900">75</div>
+            </div>
+            <div class="rounded-lg bg-slate-50 p-3">
+              <div class="text-xs text-slate-500">Message hit rate</div>
+              <div class="text-xl font-semibold text-slate-900">83%</div>
+            </div>
+            <div class="rounded-lg bg-slate-50 p-3">
+              <div class="text-xs text-slate-500">Avg answer</div>
+              <div class="text-xl font-semibold text-slate-900">42s</div>
+            </div>
+          </div>
+
+          <!-- Message takeaway hit -->
+          <div class="rounded-lg border border-emerald-200 bg-emerald-50 p-4 mb-5">
+            <div class="flex items-start gap-3">
+              <div class="text-emerald-600 font-bold mt-0.5">✓</div>
+              <div class="flex-1">
+                <div class="text-sm font-semibold text-emerald-800 mb-1">Key takeaway landed 3 out of 4 times</div>
+                <p class="text-sm text-slate-700">You hit the acquisition-driven rationale clearly. Missed one opportunity to reinforce Q4 guidance reinstatement — worth practicing that specific pivot.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Feedback sandwich -->
+          <div class="grid md:grid-cols-3 gap-3 mb-5">
+            <div class="rounded-lg border border-emerald-200 bg-emerald-50 p-4">
+              <div class="text-xs font-semibold text-emerald-700 uppercase tracking-wide mb-2">Strengths</div>
+              <ul class="space-y-2 text-sm text-slate-700">
+                <li>· Specific numbers early</li>
+                <li>· Stayed calm on second pushback</li>
+                <li>· Good bridge to long-term thesis</li>
+              </ul>
+            </div>
+            <div class="rounded-lg border border-amber-200 bg-amber-50 p-4">
+              <div class="text-xs font-semibold text-amber-700 uppercase tracking-wide mb-2">Improvements</div>
+              <ul class="space-y-2 text-sm text-slate-700">
+                <li>· "One-time" charge repetition — interviewer caught it</li>
+                <li>· 4 filler words at 02:30</li>
+                <li>· Missed chance to cite Nexton's 2027 revenue guide</li>
+              </ul>
+            </div>
+            <div class="rounded-lg border border-cyan-200 bg-cyan-50 p-4">
+              <div class="text-xs font-semibold text-cyan-700 uppercase tracking-wide mb-2">Practice next</div>
+              <p class="text-sm text-slate-700">Re-run this brief in Tough mode — interviewer will press harder on repeated "one-time" framing.</p>
+              <button class="mt-2 text-sm text-cyan-700 font-medium hover:text-cyan-800">Re-run →</button>
+            </div>
+          </div>
+
+          <!-- Coach comment -->
+          <div class="rounded-lg border border-slate-200 bg-slate-50 p-4">
+            <div class="flex items-start gap-3">
+              <div class="w-8 h-8 rounded-full bg-rose-100 text-rose-700 flex items-center justify-center font-semibold text-xs flex-shrink-0">SM</div>
+              <div class="flex-1">
+                <div class="flex items-center gap-2 mb-1">
+                  <div class="font-medium text-sm text-slate-900">Sarah Mills <span class="text-xs text-slate-500 font-normal">(coach)</span></div>
+                  <div class="text-xs text-slate-500">@ 02:45</div>
+                </div>
+                <p class="text-sm text-slate-700">Really nice recovery here after the "one-time" pushback. Notice how your tone got more conversational — that's the register we want through the whole interview. Let's work on that opening 30 seconds next.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="space-y-4">
+        <div class="annotation pl-4">
+          <div class="text-xs font-semibold text-cyan-700 uppercase tracking-wide mb-1">The 0–100 score</div>
+          <p class="text-sm text-slate-700">Single composite rating. Delta from last attempt always shown — progress is the point.</p>
+        </div>
+        <div class="annotation pl-4">
+          <div class="text-xs font-semibold text-cyan-700 uppercase tracking-wide mb-1">Message hit rate</div>
+          <p class="text-sm text-slate-700">The unique piece. Measured against the prep doc + key takeaway field from the brief. Nobody else in the space does this well.</p>
+        </div>
+        <div class="annotation pl-4">
+          <div class="text-xs font-semibold text-cyan-700 uppercase tracking-wide mb-1">Bad-news sandwich</div>
+          <p class="text-sm text-slate-700">Jen's call: always lead with strengths, follow with improvements, close with a practicable next step. Not just a critique.</p>
+        </div>
+        <div class="annotation pl-4">
+          <div class="text-xs font-semibold text-cyan-700 uppercase tracking-wide mb-1">Coach comments</div>
+          <p class="text-sm text-slate-700">Timestamped, human-voiced. The trainer's layered insight on top of AI feedback is a core part of the value — we're not replacing the coach, we're multiplying their reach.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</section>
+
+</main>
+
+<footer class="border-t border-slate-200 bg-white mt-16">
+  <div class="max-w-6xl mx-auto px-6 py-6 text-xs text-slate-500 flex items-center justify-between">
+    <div>Built from 2026-04-21 meeting notes · Mark + Jen</div>
+    <div class="mono">v0.1 — working doc</div>
+  </div>
+</footer>
+
+<script>
+  // Tab switching
+  const tabBtns = document.querySelectorAll('.tab-btn');
+  const tabPanels = document.querySelectorAll('.tab-panel');
+  tabBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const tab = btn.dataset.tab;
+      tabBtns.forEach(b => b.dataset.active = (b === btn).toString());
+      tabPanels.forEach(p => p.dataset.active = (p.dataset.tab === tab).toString());
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+
+  // Mock screen navigation
+  const mockScreens = document.querySelectorAll('.mock-screen');
+  const mockTotal = mockScreens.length;
+  let mockCurrent = 1;
+  const prevBtn = document.getElementById('mockPrev');
+  const nextBtn = document.getElementById('mockNext');
+  const counter = document.getElementById('mockCounter');
+  const dots = document.getElementById('mockDots');
+  for (let i = 1; i <= mockTotal; i++) {
+    const dot = document.createElement('button');
+    dot.className = 'w-2 h-2 rounded-full transition';
+    dot.dataset.screen = i;
+    dot.addEventListener('click', () => showScreen(i));
+    dots.appendChild(dot);
+  }
+  function showScreen(n) {
+    mockCurrent = n;
+    mockScreens.forEach(s => s.dataset.active = (parseInt(s.dataset.screen) === n).toString());
+    counter.textContent = `Screen ${n} of ${mockTotal}`;
+    prevBtn.disabled = n === 1;
+    nextBtn.disabled = n === mockTotal;
+    Array.from(dots.children).forEach((d, i) => {
+      d.className = 'w-2 h-2 rounded-full transition ' + (i + 1 === n ? 'bg-cyan-600' : 'bg-slate-300');
+    });
+  }
+  prevBtn.addEventListener('click', () => { if (mockCurrent > 1) showScreen(mockCurrent - 1); });
+  nextBtn.addEventListener('click', () => { if (mockCurrent < mockTotal) showScreen(mockCurrent + 1); });
+  showScreen(1);
+
+  // Difficulty preset selection
+  document.querySelectorAll('.preset-card').forEach(card => {
+    card.addEventListener('click', () => {
+      const siblings = card.parentElement.querySelectorAll('.preset-card');
+      siblings.forEach(s => s.dataset.selected = (s === card).toString());
+    });
+  });
+</script>
+
+</body>
+</html>
